@@ -11,31 +11,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Blood (best-effort)
-        run: |
-          curl -fsSL https://blood-lang.org/install.sh | sh || true
-          echo "$HOME/.blood/bin" >> $GITHUB_PATH
-          blood --version || echo "Blood not available"
-
-      - name: Build Blood engine to Wasm (best-effort)
-        run: |
-          cd blood-engine || exit 0
-          blood build --target wasm32-unknown-unknown --release || echo "Blood build skipped"
-          mkdir -p ../app/src/main/assets
-          cp target/wasm32-unknown-unknown/release/filmcraft_engine.wasm ../app/src/main/assets/ 2>/dev/null || true
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: latest
-
-      - name: Build Debug APK with Gradle
+      - name: Build Debug APK
         uses: gradle/gradle-build-action@v3
         with:
           arguments: assembleDebug
