@@ -1,0 +1,35 @@
+test "interpolate linear keyframes" {
+    let keyframes = [
+        Keyframe { time_ms: 0, scale: 1.0f32, rotation: 0.0f32, opacity: 1.0f32, curve_type: "linear" },
+        Keyframe { time_ms: 1000, scale: 2.0f32, rotation: 0.0f32, opacity: 1.0f32, curve_type: "linear" },
+    ]
+    
+    let result = interpolate_keyframes(keyframes)
+    
+    assert result.len() > 0
+    assert result[0].scale == 1.0f32
+    assert result[result.len() - 1].scale == 2.0f32
+}
+
+test "process video with valid config" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.write("/input.mp4", b"mock_video_data")?
+        
+        let config_json = r#"{
+            "input_path": "/input.mp4",
+            "output_path": "/output.mp4",
+            "clips": [],
+            "audio_tracks": [],
+            "export_settings": {
+                "resolution": "1080p",
+                "fps": 30,
+                "codec": "h264",
+                "bitrate_mbps": 8
+            }
+        }"#
+        
+        let result = process_video(config_json)?
+        assert result > 0
+        assert std.sys.Fs.exists("/output.mp4")
+    }
+}

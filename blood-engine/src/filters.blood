@@ -1,0 +1,22 @@
+pub fn apply_filters(filters: [Filter], transform: InterpolatedValue) -> () {
+    for filter in filters {
+        match filter.name {
+            "blur" => apply_blur(filter.intensity),
+            "brightness" => apply_brightness(filter.intensity),
+            "contrast" => apply_contrast(filter.intensity),
+            "saturation" => apply_saturation(filter.intensity),
+            _ => {}
+        }
+    }
+    apply_scale(transform.scale)
+    apply_rotation(transform.rotation)
+    apply_opacity(transform.opacity)
+}
+
+fn apply_blur(intensity: f32) -> () {}
+fn apply_brightness(intensity: f32) -> () {}
+fn apply_contrast(intensity: f32) -> () {}
+fn apply_saturation(intensity: f32) -> () {}
+fn apply_scale(scale: f32) -> () {}
+fn apply_rotation(degrees: f32) -> () {}
+fn apply_opacity(opacity: f32) -> () {}

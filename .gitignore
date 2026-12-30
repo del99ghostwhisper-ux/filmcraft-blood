@@ -1,0 +1,12 @@
+*.so
+*.wasm
+target/
+build/
+.gradle/
+*.apk
+.idea/
+*.iml
+.vscode/
+.termux/
+.DS_Store
+Thumbs.db

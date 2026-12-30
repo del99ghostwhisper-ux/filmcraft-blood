@@ -1,0 +1,63 @@
+@derive(std.Json, Show)
+pub struct InterpolatedValue {
+    time_ms: u64,
+    scale: f32,
+    rotation: f32,
+    opacity: f32,
+}
+
+pub fn interpolate_keyframes(keyframes: [Keyframe]) -> [InterpolatedValue] {
+    let mut result: [InterpolatedValue] = []
+    
+    for i in 0..keyframes.len() - 1 {
+        let start = keyframes[i]
+        let end = keyframes[i + 1]
+        
+        let duration = end.time_ms - start.time_ms
+        let steps = duration / 16u64
+        
+        for step in 0..steps {
+            let t = step.to_f32() / steps.to_f32()
+            let progress = apply_curve(t, start.curve_type)
+            
+            let value = InterpolatedValue {
+                time_ms: start.time_ms + (step * 16u64),
+                scale: lerp(start.scale, end.scale, progress),
+                rotation: lerp(start.rotation, end.rotation, progress),
+                opacity: lerp(start.opacity, end.opacity, progress),
+            }
+            result.push(value)
+        }
+    }
+    
+    result
+}
+
+fn apply_curve(t: f32, curve_type: str) -> f32 {
+    match curve_type {
+        "linear" => t,
+        "ease_in" => t * t,
+        "ease_out" => 1.0f32 - (1.0f32 - t) * (1.0f32 - t),
+        "ease_in_out" => {
+            if t < 0.5f32 {
+                2.0f32 * t * t
+            } else {
+                1.0f32 - (-2.0f32 * t + 2.0f32) * (-2.0f32 * t + 2.0f32) / 2.0f32
+            }
+        }
+        _ => t
+    }
+}
+
+fn lerp(start: f32, end: f32, t: f32) -> f32 {
+    start + (end - start) * t
+}
+
+fn get_transform_at_time(values: [InterpolatedValue], time_ms: u64) -> InterpolatedValue {
+    for val in values {
+        if val.time_ms >= time_ms {
+            return val
+        }
+    }
+    values[values.len() - 1]
+}
